@@ -40,8 +40,11 @@ detector). No run reached the 82 °C software cut-off or set a throttle flag; th
 - **Non-overlap condition.** `offset >= L_leaf and offset + L_pest <= period`. With overlap-free medians
   (0.388, 0.154 s) it agrees with all nine settings of the first sweep but fails at 0.39 s in the second
   sweep (36 % of leaf inferences still overlapped). With overlap-free p99 latencies (0.410, 0.166 s) it agrees
-  with all 14 settings of both sweeps (at most one overlapped inference per run where it predicts none), and
-  the overlapped share at shorter offsets follows P(L_leaf > offset) (`results/tables/offset_rule.csv`).
+  with all 14 settings of both sweeps apart from one overlapped inference in 1600 at 0.42 s, and
+  the overlapped share at shorter offsets follows P(L_leaf > offset) (`results/tables/offset_rule.csv`). With
+  percentiles the condition is probabilistic, not a guarantee: accepting 1 % or 0.1 % of overlapped leaf
+  inferences needs an offset of 0.409 or 0.423 s, before any margin. The second inequality was never close to
+  binding; one pest inference of 937 ms in the main campaign (`phase_ss_r1`) did run past the next leaf release.
 - **Replay timing.** The measured wait from image onset to the next leaf release is close to uniform on
   [0, 1.5) s (median 0.72–0.76 s; `results/tables/wait_distribution.csv`), as Eq. (3) assumes.
 - **Two threads per model** removed most of the jitter, not the slowdown; it is the one configuration in
@@ -53,13 +56,19 @@ detector). No run reached the 82 °C software cut-off or set a throttle flag; th
   1.36–1.38 s (phase 0.75 s), 1.41–1.42 s (synchronous). The wait-plus-service relation predicts
   the medians of the eight fixed-period runs within 0.06 s from camera-run latencies, and within 0.024 s from
   the latencies of the same runs (`results/tables/onset_model.csv`; dwell coverage in `dwell_coverage.csv`).
+  A 1.5 s deadline was missed for 31–33 % of images without overlap, 44 % under synchronous release and 18 %
+  under independent timers (higher work rate). For a deadline T >= P and no overlap, the expected share is
+  `[max(0, P + L_leaf - T) + max(0, P + L_pest - T)] / P`, whatever the offset (Eq. (4)).
   The overlap estimate, applied out of sample to the two replay independent-timer runs, gives 35.1 % / 40.9 %
   against 34.2–35.2 % / 39.8–41.0 % observed.
   Miss and false-alarm rates on the replay set (leaf 14–15 % / 29–30 %, pest 35 % / 59–60 % at conf 0.2)
-  describe the models on out-of-region images and are not a result of the study.
+  describe the models on out-of-region images and are not a result of the study. They count classes per image;
+  with boxes matched at IoU >= 0.5 the leaf detector has precision 0.68 and recall 0.39 and the pest detector
+  0.20 and 0.15 (`revision/tables/B2_sabah_box_level_iou50.csv`). **The pest detector is not accurate enough for
+  field use.**
 
 The timing, thermal and power numbers of the paper are produced by the scripts in `analysis/` from the raw
-logs; Table 1 (detector size and validation accuracy) comes from `data_rebuild/` and `models/table1.json`.
+logs; Table 1 (detector size and validation accuracy) comes from `data_rebuild/`, `models/table1.json` and `revision/`.
 
 ## Layout
 
@@ -70,7 +79,8 @@ logs; Table 1 (detector size and validation accuracy) comes from `data_rebuild/`
 | `data/` | Raw logs, one zip per set (inference, 0.5 s system log, PMIC log, events, metadata, and `replay.csv` for the replay runs). Interrupted attempts are kept as `<label>__failed<n>` and ignored by the scripts. `sabah_labels/`: YOLO label files, class list and image list of the 281 replay images (the images are archived at https://doi.org/10.5281/zenodo.22030623 and are not redistributed here). |
 | `results/` | Tables (`tables/`) and figures (`figures/fig01`–`fig08`, PNG and PDF) generated from the raw logs. |
 | `data_rebuild/` | Leak-audited dataset rebuild, training and ONNX export (workstation with a CUDA GPU). |
-| `models/` | The three ONNX models used on the Pi (`leaf_s.onnx`, `pest_n.onnx`, `pest_s.onnx`), the training `manifest.json`, and `table1.json` (size, compute, validation accuracy and MD5 of each model; Table 1). |
+| `revision/` | Additions made in revision: training outputs of the three detectors, PyTorch checkpoints (`weights/`), curves of the deployed ONNX files, box-level predictions on the replay images, and the notebook and tables of the additional analyses. See `revision/README.md`. |
+| `models/` | The three ONNX models used on the Pi (`leaf_s.onnx`, `pest_n.onnx`, `pest_s.onnx`), the training `manifest.json`, and `table1.json` (size, compute, validation accuracy and MD5 of each model; Table 1). `map50` is measured on the deployed ONNX file at its fixed 640 × 640 input; `checkpoint_map50` is the value of the final-epoch PyTorch checkpoint at the end of training, which `manifest.json` also records. |
 
 ## Reproduce the tables and figures (no Pi needed)
 
@@ -121,6 +131,14 @@ second-round runs and 16 of the 18 first-sweep runs pass; in the serial baseline
 3 of 9 and 2 of 10 pass, and power is not reported for those sets. Power is the sum of the PMIC rail
 readings, not wall or battery power.
 
+## Changes since version 1.1.0
+
+- `analysis/make_models.py`: Eq. (3) for fixed-period serial (chained) release now covers images that appear while
+  the leaf detector is running. The predicted medians, and so every table and figure in `results/`, are unchanged;
+  the longest predicted wait falls from about 2.0 to 1.86 s, as observed.
+- `models/table1.json`: accuracy of the deployed ONNX files added; the earlier values are kept as `checkpoint_*`.
+- `revision/`: new.
+
 ## Power supply and interruptions
 
 The board was powered through a battery pack with pass-through charging (the same arrangement as in Lin (2026), *Smart Agricultural Technology* 15, 102526, https://doi.org/10.1016/j.atech.2026.102526)
@@ -160,11 +178,12 @@ outcomes at one dwell time (2.5 s) and one period (1.5 s) only.
 - Training images (leaf-disease and pest exports, 1372 unique images): https://doi.org/10.5281/zenodo.22646875 (CC BY 4.0).
 - Replay images (281 Sabah images, inside the farm- and tree-level dataset): https://doi.org/10.5281/zenodo.22030623 (CC BY-NC 4.0).
 - The three trained ONNX models (`leaf_s.onnx`, `pest_n.onnx`, `pest_s.onnx`) and the training `manifest.json` are in `models/`; their MD5 checksums are listed in `models/table1.json` and recorded in every run's `meta.json`.
+- The PyTorch checkpoints (final and best epoch) are in `revision/weights/`.
 - `data_rebuild/` reproduces the split and the training from the training images.
 
 ## Licence
 
 Code: MIT (`LICENSE`). Ultralytics (AGPL-3.0) is used as a library and is not included.
-Raw logs (`data/*_raw.zip`), result tables (`results/`) and the models in `models/`: CC BY 4.0.
+Raw logs (`data/*_raw.zip`), result tables (`results/`, `revision/`) and the models in `models/` and `revision/weights/`: CC BY 4.0.
 `data/sabah_labels/`: CC BY-NC 4.0, the licence of the dataset the labels come from (zenodo.22030623).
 Images: see the dataset records above.

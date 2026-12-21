@@ -1,0 +1,13 @@
+detector,class,train_images,train_boxes,val_images,val_boxes
+leaf,Algal,102,1071,44,302
+leaf,Leaf_rot,95,267,50,109
+leaf,Phomopsis,127,671,28,184
+leaf,Pink_disease,40,97,11,32
+leaf,Root_disease,80,174,15,44
+pest,leafhopper_damage,56,134,33,56
+pest,Psyllid,93,2272,19,625
+pest,Psyllid_damage,64,1705,30,497
+pest,Scale_insect,13,369,3,103
+pest,Stem_borer,28,131,14,46
+pest,weevil,6,30,9,11
+pest,weevil_damage,15,228,15,102

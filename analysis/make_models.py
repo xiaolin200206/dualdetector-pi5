@@ -139,7 +139,9 @@ def predict(ll, lp, cond):
     w = np.linspace(0.0, P, 30001, endpoint=False)          # wait until the next leaf release
     leaf = w + ll
     if OFFSET[cond] is None:                                 # serial: pest starts when leaf returns
-        pest = w + ll + lp
+        # An image that appears while the leaf detector runs (w > P - ll) is taken by the pest
+        # detector of that same cycle and by the leaf detector only in the next one.
+        pest = np.where(w > P - ll, w - P + ll + lp, w + ll + lp)
     else:
         o = OFFSET[cond]
         wp = w + o - P

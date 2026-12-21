@@ -1,0 +1,8 @@
+{
+ "python": "3.13.18",
+ "ultralytics": "8.4.148",
+ "onnxruntime": "1.23.2",
+ "numpy": "2.4.6",
+ "pandas": "2.2.3",
+ "repo_commit": "c9ddef1"
+}

@@ -6,8 +6,8 @@ authors:
     given-names: "Ding Shan"
     orcid: "https://orcid.org/0009-0009-6031-8479"
 license: MIT
-version: 1.1.0
-date-released: 2026-10-14
+version: 1.2.0
+date-released: 2026-12-21
 repository-code: "https://github.com/xiaolin200206/dualdetector-pi5"
 keywords:
   - crop scouting
