@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """
-make_fig_schematic.py - Figure 1: the test bench and the timing quantities used in the paper.
+make_fig_schematic.py - Figure 1: the unit, the test bench and the timing quantities used in the paper.
 
-  python -I analysis/make_fig_schematic.py --out results
+  python -I analysis/make_fig_schematic.py --out results [--photo revision/figures/unit_photo.jpg --labels labels.json]
+
+With --photo, panel a is the photograph of the unit as tested and the two drawings become b and c.
+--labels is a JSON list of {"text", "xy": [x, y], "xytext": [x, y]} in fractions of the photo
+(x from the left, y from the top) that marks the parts of the unit.
 
 Panel b uses the clean latencies of the main campaign (phased policy, Table 4) and an
 offset of 0.42 s at P = 1.5 s, the smallest tested offset at which contact stopped.
@@ -34,11 +38,11 @@ def arrow(ax, x0, y0, x1, y1, color="#444444"):
                                  lw=0.8, color=color, shrinkA=0, shrinkB=0))
 
 
-def panel_a(ax):
+def panel_bench(ax, letter="a"):
     ax.set_xlim(-0.015, 1.015)
     ax.set_ylim(0, 1)
     ax.axis("off")
-    ax.set_title("a  Test bench (detectors run in ONNX Runtime on the CPU)", loc="left")
+    ax.set_title(f"{letter}  Test bench (detectors run in ONNX Runtime on the CPU)", loc="left")
     box(ax, 0.00, 0.60, 0.19, 0.26, "Camera\n640 × 480\nMJPG\n(or replay)")
     box(ax, 0.235, 0.60, 0.17, 0.26, "Capture\nthread\n(newest\nframe)")
     box(ax, 0.45, 0.60, 0.17, 0.26, "Scheduler\n(release\nrule)", fc="#FFF3E0")
@@ -64,8 +68,8 @@ def dim(ax, x0, x1, y, label, color="black", above=True):
             va="bottom" if above else "top", fontsize=7, color=color)
 
 
-def panel_b(ax):
-    ax.set_title("b  Release geometry", loc="left")
+def panel_geometry(ax, letter="b"):
+    ax.set_title(f"{letter}  Release geometry", loc="left")
     y_leaf, y_pest, h = 1.0, 0.5, 0.28
     ax.barh(y_leaf, L_LEAF, left=0, height=h, color=M.C_CL)
     ax.barh(y_leaf, L_LEAF, left=P, height=h, color=M.C_CL)
@@ -90,18 +94,52 @@ def panel_b(ax):
             transform=ax.transAxes, ha="right", va="top", fontsize=6.5)
 
 
+def panel_photo(ax, path, labels):
+    import json
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    w, h = im.size
+    ax.imshow(im)
+    ax.set_xlim(0, w)
+    ax.set_ylim(h, 0)
+    ax.axis("off")
+    ax.set_title("a  The unit as tested on the bench", loc="left")
+    import matplotlib.patheffects as pe
+    for lab in (json.load(open(labels)) if labels else []):
+        ann = ax.annotate(lab["text"], xy=(lab["xy"][0] * w, lab["xy"][1] * h),
+                          xytext=(lab["xytext"][0] * w, lab["xytext"][1] * h), fontsize=7,
+                          ha=lab.get("ha", "center"), va="center",
+                          bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#444444", lw=0.6),
+                          arrowprops=dict(arrowstyle="-", lw=0.9, color="#111111", shrinkA=0, shrinkB=1))
+        ann.arrow_patch.set_path_effects([pe.Stroke(linewidth=2.6, foreground="white"), pe.Normal()])
+        ax.plot(lab["xy"][0] * w, lab["xy"][1] * h, "o", ms=2.6, mfc="#111111", mec="white", mew=0.8)
+    return w / h
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--photo", default=None)
+    ap.add_argument("--labels", default=None)
     a = ap.parse_args()
     fd = os.path.join(a.out, "figures")
     os.makedirs(fd, exist_ok=True)
-    fig, axs = plt.subplots(1, 2, figsize=(7.4, 3.3), gridspec_kw={"width_ratios": [1.2, 1]})
-    panel_a(axs[0])
-    panel_b(axs[1])
+    if a.photo:
+        from PIL import Image, ImageOps
+        w, h = ImageOps.exif_transpose(Image.open(a.photo)).size
+        top = min(3.5, 7.4 * h / w)
+        fig = plt.figure(figsize=(7.4, top + 3.5))
+        gs = fig.add_gridspec(2, 2, height_ratios=[top, 3.3], width_ratios=[1.2, 1])
+        panel_photo(fig.add_subplot(gs[0, :]), a.photo, a.labels)
+        panel_bench(fig.add_subplot(gs[1, 0]), "b")
+        panel_geometry(fig.add_subplot(gs[1, 1]), "c")
+    else:
+        fig, axs = plt.subplots(1, 2, figsize=(7.4, 3.3), gridspec_kw={"width_ratios": [1.2, 1]})
+        panel_bench(axs[0], "a")
+        panel_geometry(axs[1], "b")
     fig.tight_layout()
     for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(fd, "fig01_schematic." + ext))
+        fig.savefig(os.path.join(fd, "fig01_schematic." + ext), **({"dpi": 500} if a.photo else {}))
     plt.close(fig)
 
 

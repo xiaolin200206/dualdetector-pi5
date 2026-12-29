@@ -79,7 +79,7 @@ logs; Table 1 (detector size and validation accuracy) comes from `data_rebuild/`
 | `data/` | Raw logs, one zip per set (inference, 0.5 s system log, PMIC log, events, metadata, and `replay.csv` for the replay runs). Interrupted attempts are kept as `<label>__failed<n>` and ignored by the scripts. `sabah_labels/`: YOLO label files, class list and image list of the 281 replay images (the images are archived at https://doi.org/10.5281/zenodo.22030623 and are not redistributed here). |
 | `results/` | Tables (`tables/`) and figures (`figures/fig01`–`fig08`, PNG and PDF) generated from the raw logs. |
 | `data_rebuild/` | Leak-audited dataset rebuild, training and ONNX export (workstation with a CUDA GPU). |
-| `revision/` | Additions made in revision: training outputs of the three detectors, PyTorch checkpoints (`weights/`), curves of the deployed ONNX files, box-level predictions on the replay images, and the notebook and tables of the additional analyses. See `revision/README.md`. |
+| `revision/` | Additions made in revision: training outputs of the three detectors, PyTorch checkpoints (`weights/`), curves of the deployed ONNX files, box-level predictions on the replay images, and the notebook and tables of the additional analyses. It also holds the script for the data-volume table (Table 10) and the photograph of the unit (Fig. 1a). See `revision/README.md`. |
 | `models/` | The three ONNX models used on the Pi (`leaf_s.onnx`, `pest_n.onnx`, `pest_s.onnx`), the training `manifest.json`, and `table1.json` (size, compute, validation accuracy and MD5 of each model; Table 1). `map50` is measured on the deployed ONNX file at its fixed 640 × 640 input; `checkpoint_map50` is the value of the final-epoch PyTorch checkpoint at the end of training, which `manifest.json` also records. |
 
 ## Reproduce the tables and figures (no Pi needed)
@@ -96,7 +96,9 @@ python3 -I analysis/make_campaign3_sweep2.py --round1 results/tables/runs.csv \
 python3 -I analysis/make_replay.py --runs data/replay1 --images data/sabah_labels --out results
 python3 -I analysis/make_models.py --tables results/tables --campaign1 data/campaign1 \
     --replay data/replay1 --out results
-python3 -I analysis/make_fig_schematic.py --out results
+python3 -I analysis/make_fig_schematic.py --out results \
+    --photo revision/figures/unit_photo.jpg --labels revision/figures/unit_photo_labels.json
+python3 -I revision/data_footprint.py --repo . --out revision/tables/data_footprint.csv
 ```
 
 Run the scripts in this order; later scripts read tables written by earlier ones. The tables are
@@ -130,6 +132,16 @@ runs pass. All later sets used `--pmic-jitter 0.5` (a random 0–0.5 s added to 
 second-round runs and 16 of the 18 first-sweep runs pass; in the serial baseline and the second sweep only
 3 of 9 and 2 of 10 pass, and power is not reported for those sets. Power is the sum of the PMIC rail
 readings, not wall or battery power.
+
+## Changes since version 1.2.0
+
+- `analysis/make_fig_schematic.py`: `--photo` and `--labels` add the photograph of the unit as panel a of Fig. 1, and
+  the two drawings become panels b and c. `results/figures/fig01_schematic` now has the three panels; without
+  `--photo` the script draws the two panels of version 1.2.0.
+- `revision/data_footprint.py`: new. Image resolution and data volume per image, per tree and per hectare (Table 10),
+  written to `revision/tables/data_footprint.csv`; it needs only files in this repository.
+- `revision/figures/unit_photo.jpg`: new. Photograph of the unit as tested, with its labels in
+  `unit_photo_labels.json`; the file carries no camera metadata.
 
 ## Changes since version 1.1.0
 

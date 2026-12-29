@@ -1,0 +1,5 @@
+item,resolution_px,per_image_kB,per_tree_kB,per_ha_MB,per_ha_MB_low,per_ha_MB_high
+"Answers of both detectors (class, confidence and box)",,0.467,10.1,0.834,0.7,1.261
+"Research logs of this study, per image presentation",,1.339,29.0,2.393,2.011,3.619
+"One stored image per stop, JPEG, replay archive",640 x 640,61.566,1330.8,109.981,92.415,166.346
+"One stored image per stop, JPEG, 1280-pixel training export",1280,265.16,5731.5,473.681,398.024,716.443

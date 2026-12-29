@@ -1,0 +1,35 @@
+[
+ {
+  "text": "USB camera (Logitech C920)",
+  "xy": [
+   0.2,
+   0.2
+  ],
+  "xytext": [
+   0.17,
+   0.055
+  ]
+ },
+ {
+  "text": "Raspberry Pi 5 with Active Cooler",
+  "xy": [
+   0.61,
+   0.27
+  ],
+  "xytext": [
+   0.55,
+   0.055
+  ]
+ },
+ {
+  "text": "Battery pack",
+  "xy": [
+   0.63,
+   0.7
+  ],
+  "xytext": [
+   0.63,
+   0.93
+  ]
+ }
+]
