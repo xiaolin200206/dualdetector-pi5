@@ -1,13 +1,18 @@
 cff-version: 1.2.0
-message: "If you use this software or data, please cite the paper (citation added on acceptance) and this repository."
+message: "If you use this software or data, please cite the paper and this repository."
 title: "Code, logs and models: release timing of two YOLO11 detectors sharing a Raspberry Pi 5 on a crop-scouting unit"
 authors:
   - family-names: "Lin"
     given-names: "Ding Shan"
     orcid: "https://orcid.org/0009-0009-6031-8479"
 license: MIT
-version: 1.3.0
-date-released: 2026-12-29
+abstract: >-
+  Benchmark, scheduler, analysis scripts, raw logs of all 77 runs and the three ONNX models for a study of
+  two YOLO11 detectors (leaf disease and pest) sharing the CPU of one Raspberry Pi 5 on a crop-scouting
+  unit. Code is released under the MIT licence; the logs, tables and models under CC BY 4.0; the replay
+  label files under CC BY-NC 4.0, the licence of their source (see README).
+version: 1.3.1
+date-released: 2026-12-30
 repository-code: "https://github.com/xiaolin200206/dualdetector-pi5"
 keywords:
   - crop scouting
@@ -16,4 +21,12 @@ keywords:
   - real-time scheduling
   - YOLO11
   - ONNX Runtime
-# After acceptance, add: preferred-citation (journal article).
+preferred-citation:
+  type: article
+  title: "Scheduling leaf-disease and pest detectors on one Raspberry Pi 5: release-timing rules for a handheld crop-scouting unit"
+  authors:
+    - family-names: "Lin"
+      given-names: "Ding Shan"
+      orcid: "https://orcid.org/0009-0009-6031-8479"
+  journal: "Computers and Electronics in Agriculture"
+  status: in-press

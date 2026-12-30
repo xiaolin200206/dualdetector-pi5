@@ -2,8 +2,9 @@
 
 Code, analysis scripts and raw logs for the paper
 
-> Lin, D. S. (2026). Release timing of two YOLO11 detectors sharing a Raspberry Pi 5 on a crop-scouting
-> unit. Manuscript under review; the full citation will be added on acceptance.
+> Lin, D. S. Scheduling leaf-disease and pest detectors on one Raspberry Pi 5: release-timing rules for a
+> handheld crop-scouting unit. *Computers and Electronics in Agriculture*, accepted 30 December 2026
+> (manuscript COMPAG-D-26-11942R2). The DOI will be added when the article is online.
 
 A leaf-disease detector (YOLO11s) and a pest detector (YOLO11n or YOLO11s), trained on durian images,
 run in ONNX Runtime on the CPU of one Raspberry Pi 5 with the Active Cooler. Every inference is
@@ -132,6 +133,12 @@ runs pass. All later sets used `--pmic-jitter 0.5` (a random 0–0.5 s added to 
 second-round runs and 16 of the 18 first-sweep runs pass; in the serial baseline and the second sweep only
 3 of 9 and 2 of 10 pass, and power is not reported for those sets. Power is the sum of the PMIC rail
 readings, not wall or battery power.
+
+## Changes since version 1.3.0
+
+- `revision/data_footprint.py` writes its table with Unix line endings, so a rerun reproduces
+  `revision/tables/data_footprint.csv` byte for byte on every platform. The table itself is unchanged.
+- README and `CITATION.cff` cite the accepted paper.
 
 ## Changes since version 1.2.0
 
